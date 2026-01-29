@@ -1,0 +1,217 @@
+{
+  "info": {
+    "_postman_id": "c8b9c3e2-2f5a-4a55-9c1a-123456789abc",
+    "name": "Jira-Lite API Collection",
+    "description": "Complete Postman collection for Jira-Lite Issue Tracking System.\n\nFlow:\n1. Login → store accessToken & refreshToken\n2. Use accessToken for secured APIs\n3. Refresh token when access token expires\n\nAuth is JWT-based with refresh token support.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "accessToken",
+      "value": ""
+    },
+    {
+      "key": "refreshToken",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "description": "Authentication & token lifecycle APIs",
+      "item": [
+        {
+          "name": "Login",
+          "description": "Authenticate user and receive access token + refresh token.\n\nSave both tokens from response.",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/api/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"password\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Refresh Access Token",
+          "description": "Use refresh token to generate a new access token when the old one expires.",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/api/auth/refresh",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Logout",
+          "description": "Invalidate refresh token for the currently logged-in user.",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/auth/logout"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Users",
+      "description": "User management APIs (ADMIN only for creation)",
+      "item": [
+        {
+          "name": "Create User (ADMIN)",
+          "description": "Create a new user. Only ADMIN role is allowed.",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/api/users",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"john\",\n  \"password\": \"password\",\n  \"role\": \"USER\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get User By ID",
+          "description": "Fetch user details by user ID.",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" }
+            ],
+            "url": "{{baseUrl}}/api/users/1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Issues",
+      "description": "Issue creation, assignment and status management",
+      "item": [
+        {
+          "name": "Create Issue",
+          "description": "Create a new issue (Bug / Task / Story).",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/api/issues",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Login bug\",\n  \"description\": \"Login fails on invalid input\",\n  \"type\": \"BUG\",\n  \"priority\": \"HIGH\",\n  \"severity\": \"CRITICAL\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Assign Issue (ADMIN)",
+          "description": "Assign issue to a user. Only ADMIN can assign.",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" }
+            ],
+            "url": "{{baseUrl}}/api/issues/1/assign/2"
+          }
+        },
+        {
+          "name": "Change Issue Status",
+          "description": "Change issue status (OPEN → IN_PROGRESS → CLOSED).\n\nAudit log will be created automatically.",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/api/issues/changestatus/1",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"IN_PROGRESS\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get Issue By ID",
+          "description": "Fetch a single issue by ID.",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" }
+            ],
+            "url": "{{baseUrl}}/api/issues/1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Comments",
+      "description": "Comment APIs for issues",
+      "item": [
+        {
+          "name": "Add Comment",
+          "description": "Add a comment to an issue.",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/api/issues/1/comments",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"content\": \"This issue is being investigated\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get Comments For Issue",
+          "description": "Retrieve all comments for an issue.",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" }
+            ],
+            "url": "{{baseUrl}}/api/issues/1/comments"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Audit Logs",
+      "description": "Audit trail APIs (issue status transitions)",
+      "item": [
+        {
+          "name": "Get Audit Logs For Issue",
+          "description": "Retrieve audit logs showing status changes for an issue.",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" }
+            ],
+            "url": "{{baseUrl}}/api/issues/1/audits"
+          }
+        }
+      ]
+    }
+  ]
+}
